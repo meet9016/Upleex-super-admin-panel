@@ -205,6 +205,12 @@ export interface EndPointApi {
     // Settings
     getSetting: string;
     updateSetting: string;
+
+    // Support Chat
+    getSupportConversations: string;
+    getSupportConversationMessages: string;
+    replySupportConversation: string;
+    updateSupportConversationStatus: string;
 }
 
 const endPointApi: EndPointApi = {
@@ -415,6 +421,12 @@ const endPointApi: EndPointApi = {
     // Settings
     getSetting: 'settings/:key',
     updateSetting: 'settings/:key',
+
+    // Support Chat
+    getSupportConversations: 'support-chat/admin/conversations',
+    getSupportConversationMessages: 'support-chat/admin/conversations/:conversationId/messages',
+    replySupportConversation: 'support-chat/admin/conversations/:conversationId/reply',
+    updateSupportConversationStatus: 'support-chat/admin/conversations/:conversationId/status',
 };
 
 export default endPointApi;

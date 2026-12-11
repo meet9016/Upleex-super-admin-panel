@@ -350,6 +350,52 @@ class ApiService {
       body: JSON.stringify({ value }),
     });
   }
+
+  // Support Chat
+  async getSupportConversations(params?: { search?: string; status?: string }) {
+    const queryParams = new URLSearchParams();
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.status) queryParams.append('status', params.status);
+    const query = queryParams.toString();
+    const endpoint = query
+      ? `${endPointApi.getSupportConversations}?${query}`
+      : endPointApi.getSupportConversations;
+    return this.request(endpoint);
+  }
+
+  async getSupportConversationMessages(conversationId: string) {
+    const endpoint = endPointApi.getSupportConversationMessages.replace(
+      ':conversationId',
+      conversationId
+    );
+    return this.request(endpoint);
+  }
+
+  async replySupportConversation(conversationId: string, message: string) {
+    const endpoint = endPointApi.replySupportConversation.replace(
+      ':conversationId',
+      conversationId
+    );
+    return this.request(endpoint, {
+      method: 'POST',
+      body: JSON.stringify({ message }),
+    });
+  }
+
+  async updateSupportConversationStatus(
+    conversationId: string,
+    status: 'open' | 'resolved',
+    mode?: 'bot' | 'admin'
+  ) {
+    const endpoint = endPointApi.updateSupportConversationStatus.replace(
+      ':conversationId',
+      conversationId
+    );
+    return this.request(endpoint, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, ...(mode ? { mode } : {}) }),
+    });
+  }
 }
 
 export const apiService = new ApiService();

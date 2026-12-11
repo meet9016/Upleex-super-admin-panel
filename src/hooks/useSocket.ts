@@ -3,7 +3,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3688';
+const getDefaultSocketUrl = () => {
+  if (process.env.NEXT_PUBLIC_SOCKET_URL) return process.env.NEXT_PUBLIC_SOCKET_URL;
+  if (process.env.NEXT_PUBLIC_APP_URL) {
+    try {
+      return new URL(process.env.NEXT_PUBLIC_APP_URL).origin;
+    } catch {
+      // ignore invalid URL
+    }
+  }
+  return 'http://localhost:3689';
+};
+
+const SOCKET_URL = getDefaultSocketUrl();
 const SOCKET_PATH = process.env.NEXT_PUBLIC_SOCKET_PATH || '/api/socket.io';
 
 export const useSocket = (adminId: string | undefined, type: 'admin' = 'admin') => {

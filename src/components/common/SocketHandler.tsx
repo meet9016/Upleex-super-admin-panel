@@ -41,12 +41,26 @@ const SocketHandler = () => {
     window.dispatchEvent(new CustomEvent('new_admin_notification', { detail: notification }));
   }, []);
 
+  const handleSupportChatMessage = useCallback((payload: any) => {
+    window.dispatchEvent(new CustomEvent('support_chat_user_message', { detail: payload }));
+  }, []);
+
+  const handleSupportChatUpdated = useCallback((payload: any) => {
+    window.dispatchEvent(new CustomEvent('support_chat_conversation_updated', { detail: payload }));
+  }, []);
+
   useEffect(() => {
     if (!socket || !adminId) return;
      console.log('Setting up admin socket listener for:', adminId);
     socket.on('new_admin_notification', handleAdminNotification);
-    return () => { socket.off('new_admin_notification', handleAdminNotification); };
-  }, [socket, adminId, handleAdminNotification]);
+    socket.on('support_chat_user_message', handleSupportChatMessage);
+    socket.on('support_chat_conversation_updated', handleSupportChatUpdated);
+    return () => {
+      socket.off('new_admin_notification', handleAdminNotification);
+      socket.off('support_chat_user_message', handleSupportChatMessage);
+      socket.off('support_chat_conversation_updated', handleSupportChatUpdated);
+    };
+  }, [socket, adminId, handleAdminNotification, handleSupportChatMessage, handleSupportChatUpdated]);
 
   return null;
 };

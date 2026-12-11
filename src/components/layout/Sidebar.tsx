@@ -19,7 +19,8 @@ import {
   ShoppingBag,
   Phone,
   BadgeCheck,
-  FileUp
+  FileUp,
+  MessageSquare
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -94,6 +95,7 @@ const menuItems: { group: string; items: MenuItem[] }[] = [
       { name: "Banners", href: "/banners", icon: FaRegImages , permission: "blogs" },
       { name: "FAQs", href: "/faq", icon: HelpCircle, permission: "faqs" },
       { name: "Contact Us", href: "/contact-us", icon: Phone, permission: "contact-us" },
+      { name: "Support Chat", href: "/support-chat", icon: MessageSquare },
       {
         name: "Dynamic Component",
         icon: FileText,
@@ -122,7 +124,39 @@ export function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
   const { hasPermission, loading } = usePermissions();
+
+  React.useEffect(() => {
+    let active = true;
+    const fetchUnreadChats = async () => {
+      try {
+        const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+        if (!token) return;
+        const base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "";
+        const res = await fetch(`${base}/support-chat/admin/conversations`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const json = await res.json();
+        if (active && json?.success) {
+          setUnreadChatCount(json.totalUnread || 0);
+        }
+      } catch {
+        // silent ignore
+      }
+    };
+    fetchUnreadChats();
+    const handleChatEvent = () => {
+      fetchUnreadChats();
+    };
+    window.addEventListener("support_chat_user_message", handleChatEvent);
+    window.addEventListener("support_chat_conversation_updated", handleChatEvent);
+    return () => {
+      active = false;
+      window.removeEventListener("support_chat_user_message", handleChatEvent);
+      window.removeEventListener("support_chat_conversation_updated", handleChatEvent);
+    };
+  }, []);
 
   const toggleMenu = (name: string) => {
     setOpenMenus((prev) => ({ ...prev, [name]: !prev[name] }));
@@ -319,7 +353,16 @@ export function Sidebar({
                               : "text-gray-400 group-hover:text-gray-600"
                           )}
                         />
-                        {(!isCollapsed || isMobile) && <span className="truncate">{item.name}</span>}
+                        {(!isCollapsed || isMobile) && (
+                          <div className="flex items-center justify-between flex-1 min-w-0 gap-2">
+                            <span className="truncate">{item.name}</span>
+                            {item.href === "/support-chat" && unreadChatCount > 0 && (
+                              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white rounded-full shrink-0">
+                                {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </Link>
                     );
                   }
@@ -348,7 +391,16 @@ export function Sidebar({
                                 : "text-gray-400 group-hover:text-gray-600"
                             )}
                           />
-                          {(!isCollapsed || isMobile) && <span className="truncate">{item.name}</span>}
+                          {(!isCollapsed || isMobile) && (
+                          <div className="flex items-center justify-between flex-1 min-w-0 gap-2">
+                            <span className="truncate">{item.name}</span>
+                            {item.href === "/support-chat" && unreadChatCount > 0 && (
+                              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white rounded-full shrink-0">
+                                {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                              </span>
+                            )}
+                          </div>
+                        )}
                         </div>
 
                         {(!isCollapsed || isMobile) && (
