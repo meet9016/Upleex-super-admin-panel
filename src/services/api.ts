@@ -352,10 +352,17 @@ class ApiService {
   }
 
   // Support Chat
-  async getSupportConversations(params?: { search?: string; status?: string }) {
+  async getSupportConversations(params?: {
+    search?: string;
+    status?: string;
+    type?: 'user' | 'vendor' | 'all';
+    topic?: string;
+  }) {
     const queryParams = new URLSearchParams();
     if (params?.search) queryParams.append('search', params.search);
     if (params?.status) queryParams.append('status', params.status);
+    if (params?.type) queryParams.append('type', params.type);
+    if (params?.topic && params.topic !== 'all') queryParams.append('topic', params.topic);
     const query = queryParams.toString();
     const endpoint = query
       ? `${endPointApi.getSupportConversations}?${query}`

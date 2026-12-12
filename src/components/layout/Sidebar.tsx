@@ -20,7 +20,8 @@ import {
   Phone,
   BadgeCheck,
   FileUp,
-  MessageSquare
+  MessageSquare,
+  Headset
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -96,6 +97,7 @@ const menuItems: { group: string; items: MenuItem[] }[] = [
       { name: "FAQs", href: "/faq", icon: HelpCircle, permission: "faqs" },
       { name: "Contact Us", href: "/contact-us", icon: Phone, permission: "contact-us" },
       { name: "Support Chat", href: "/support-chat", icon: MessageSquare },
+      { name: "Support Vendor", href: "/support-vendor", icon: Headset },
       {
         name: "Dynamic Component",
         icon: FileText,
@@ -125,6 +127,7 @@ export function Sidebar({
   const router = useRouter();
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
   const [unreadChatCount, setUnreadChatCount] = useState(0);
+  const [unreadVendorChatCount, setUnreadVendorChatCount] = useState(0);
   const { hasPermission, loading } = usePermissions();
 
   React.useEffect(() => {
@@ -134,12 +137,20 @@ export function Sidebar({
         const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
         if (!token) return;
         const base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "";
-        const res = await fetch(`${base}/support-chat/admin/conversations`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const json = await res.json();
-        if (active && json?.success) {
-          setUnreadChatCount(json.totalUnread || 0);
+        const [userRes, vendorRes] = await Promise.all([
+          fetch(`${base}/support-chat/admin/conversations?type=user`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetch(`${base}/support-chat/admin/conversations?type=vendor`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
+        const [userJson, vendorJson] = await Promise.all([userRes.json(), vendorRes.json()]);
+        if (active && userJson?.success) {
+          setUnreadChatCount(userJson.totalUnread || 0);
+        }
+        if (active && vendorJson?.success) {
+          setUnreadVendorChatCount(vendorJson.totalUnread || 0);
         }
       } catch {
         // silent ignore
@@ -151,10 +162,14 @@ export function Sidebar({
     };
     window.addEventListener("support_chat_user_message", handleChatEvent);
     window.addEventListener("support_chat_conversation_updated", handleChatEvent);
+    window.addEventListener("support_chat_vendor_message", handleChatEvent);
+    window.addEventListener("support_chat_vendor_conversation_updated", handleChatEvent);
     return () => {
       active = false;
       window.removeEventListener("support_chat_user_message", handleChatEvent);
       window.removeEventListener("support_chat_conversation_updated", handleChatEvent);
+      window.removeEventListener("support_chat_vendor_message", handleChatEvent);
+      window.removeEventListener("support_chat_vendor_conversation_updated", handleChatEvent);
     };
   }, []);
 
@@ -361,6 +376,11 @@ export function Sidebar({
                                 {unreadChatCount > 99 ? "99+" : unreadChatCount}
                               </span>
                             )}
+                            {item.href === "/support-vendor" && unreadVendorChatCount > 0 && (
+                              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white rounded-full shrink-0">
+                                {unreadVendorChatCount > 99 ? "99+" : unreadVendorChatCount}
+                              </span>
+                            )}
                           </div>
                         )}
                       </Link>
@@ -397,6 +417,11 @@ export function Sidebar({
                             {item.href === "/support-chat" && unreadChatCount > 0 && (
                               <span className="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white rounded-full shrink-0">
                                 {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                              </span>
+                            )}
+                            {item.href === "/support-vendor" && unreadVendorChatCount > 0 && (
+                              <span className="px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white rounded-full shrink-0">
+                                {unreadVendorChatCount > 99 ? "99+" : unreadVendorChatCount}
                               </span>
                             )}
                           </div>

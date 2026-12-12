@@ -544,7 +544,15 @@ export default function SupportChatPage() {
               </div>
 
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-3">
+              <div className="relative flex-1 min-h-0 flex flex-col bg-[#F4F7FB]">
+                <div
+                  className="pointer-events-none absolute inset-0 bg-repeat opacity-95"
+                  style={{
+                    backgroundImage: "url('/images/chat-bg.jpg')",
+                    backgroundSize: "400px auto",
+                  }}
+                />
+                <div className="relative z-10 flex-1 overflow-y-auto p-5 space-y-3">
                 {loadingMessages ? (
                   <div className="h-full flex items-center justify-center text-slate-400 gap-2">
                     <Loader2 size={20} className="animate-spin" />
@@ -621,6 +629,7 @@ export default function SupportChatPage() {
                   })
                 )}
                 <div ref={messagesEndRef} />
+                </div>
               </div>
 
               {/* Reply Input */}

@@ -49,18 +49,38 @@ const SocketHandler = () => {
     window.dispatchEvent(new CustomEvent('support_chat_conversation_updated', { detail: payload }));
   }, []);
 
+  const handleVendorSupportChatMessage = useCallback((payload: any) => {
+    window.dispatchEvent(new CustomEvent('support_chat_vendor_message', { detail: payload }));
+  }, []);
+
+  const handleVendorSupportChatUpdated = useCallback((payload: any) => {
+    window.dispatchEvent(new CustomEvent('support_chat_vendor_conversation_updated', { detail: payload }));
+  }, []);
+
   useEffect(() => {
     if (!socket || !adminId) return;
      console.log('Setting up admin socket listener for:', adminId);
     socket.on('new_admin_notification', handleAdminNotification);
     socket.on('support_chat_user_message', handleSupportChatMessage);
     socket.on('support_chat_conversation_updated', handleSupportChatUpdated);
+    socket.on('support_chat_vendor_message', handleVendorSupportChatMessage);
+    socket.on('support_chat_vendor_conversation_updated', handleVendorSupportChatUpdated);
     return () => {
       socket.off('new_admin_notification', handleAdminNotification);
       socket.off('support_chat_user_message', handleSupportChatMessage);
       socket.off('support_chat_conversation_updated', handleSupportChatUpdated);
+      socket.off('support_chat_vendor_message', handleVendorSupportChatMessage);
+      socket.off('support_chat_vendor_conversation_updated', handleVendorSupportChatUpdated);
     };
-  }, [socket, adminId, handleAdminNotification, handleSupportChatMessage, handleSupportChatUpdated]);
+  }, [
+    socket,
+    adminId,
+    handleAdminNotification,
+    handleSupportChatMessage,
+    handleSupportChatUpdated,
+    handleVendorSupportChatMessage,
+    handleVendorSupportChatUpdated,
+  ]);
 
   return null;
 };

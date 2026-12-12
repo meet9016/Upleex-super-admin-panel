@@ -34,6 +34,7 @@ const getTypeColor = (type: string) => {
   if (type === "service_request") return "bg-green-100 text-green-600";
   if (type === "payment") return "bg-orange-100 text-orange-600";
   if (type === "support_chat") return "bg-emerald-100 text-emerald-600";
+  if (type === "vendor_support_chat") return "bg-indigo-100 text-indigo-600";
   return "bg-gray-100 text-gray-600";
 };
 
@@ -49,6 +50,7 @@ const getRedirectPath = (type: string) => {
   if (type === "service_request") return "/vendor-services";
   if (type === "payment") return "/vendor-payments";
   if (type === "support_chat") return "/support-chat";
+  if (type === "vendor_support_chat") return "/support-vendor";
   return "/dashboard";
 };
 
