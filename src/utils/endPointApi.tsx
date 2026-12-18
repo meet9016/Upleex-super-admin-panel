@@ -126,6 +126,12 @@ export interface EndPointApi {
     updateGeneralPlan: string;
     deleteGeneralPlan: string;
 
+    // Free Plans
+    getAllFreePlans: string;
+    createFreePlan: string;
+    updateFreePlan: string;
+    deleteFreePlan: string;
+
 
     // Vendor Products Approval
     getAllVendors: string;
@@ -342,6 +348,12 @@ const endPointApi: EndPointApi = {
     createGeneralPlan: 'general-plans/create',
     updateGeneralPlan: 'general-plans/update',
     deleteGeneralPlan: 'general-plans/delete',
+
+    // Free Plans
+    getAllFreePlans: 'general-plans/getall',
+    createFreePlan: 'general-plans/create',
+    updateFreePlan: 'general-plans/update',
+    deleteFreePlan: 'general-plans/delete',
 
 
     // Vendor Products Approval

@@ -64,7 +64,7 @@ export default function ProductListingTab() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await api.get(endPointApi.getAllPlans);
+      const res = await api.get(endPointApi?.getAllPlans);
       const list = res?.data?.data || [];
       setRows(list);
     } catch (e: any) {
@@ -444,7 +444,7 @@ export default function ProductListingTab() {
                 <Button onClick={savePlan} className="flex-1 btn-primary">
                   <Plus className="mr-2 h-4 w-4" />
                   {editingId ? "Update Plan" : "Create Plan"}
-                </Button> 
+                </Button>
                 <Button variant="outline" className="flex-1" onClick={resetForm}>
                   Cancel
                 </Button>
@@ -463,7 +463,7 @@ export default function ProductListingTab() {
                 variant="destructive"
                 disabled={!selected.length || loading}
                 onClick={deleteSelected}
-                    className="text-sm"
+                className="text-sm"
               >
                 Delete Selected ({selected.length})
               </Button>
@@ -480,7 +480,7 @@ export default function ProductListingTab() {
                 enableSearch={false}
                 tableName="Plans"
                 gridHeight={700}
-                 noRowsMessage="No product listing found"
+                noRowsMessage="No product listing found"
               />
             </CardContent>
           </Card>
