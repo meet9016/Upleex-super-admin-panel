@@ -21,7 +21,8 @@ import {
   BadgeCheck,
   FileUp,
   MessageSquare,
-  Headset
+  Headset,
+  SlidersHorizontal
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
@@ -75,6 +76,7 @@ const menuItems: { group: string; items: MenuItem[] }[] = [
         subItems: [
           { name: "Add Category", href: "/categories/add", icon: FolderPlus, permission: "categories" },
           { name: "Add Sub Category", href: "/categories/sub/add", icon: Layers, permission: "subcategories" },
+          { name: "Custom Attributes", href: "/categories/attributes", icon: SlidersHorizontal, permission: "categories" },
           { name: "Service Category", href: "/categories/service/add", icon: FolderPlus, permission: "categories" },
         ],
       },

@@ -35,6 +35,7 @@ export interface EndPointApi {
     updateCategory: string;
     deleteCategory: string;
     bulkDeleteCategory: string;
+    updateCategoryAttributes: string;
 
     // Service Categories CRUD
     getServiceCategoryList: string;
@@ -251,6 +252,7 @@ const endPointApi: EndPointApi = {
     updateCategory: 'categories/update',
     deleteCategory: 'categories/delete',
     bulkDeleteCategory: 'categories/bulk-delete',
+    updateCategoryAttributes: 'categories/custom-attributes',
 
     // Service Categories CRUD
     getServiceCategoryList: 'service-categories/getall',
